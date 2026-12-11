@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BadgeIndianRupee, Factory, Leaf, Truck } from 'lucide-react'
 import ProductRail from '../components/ProductRail'
+import { introLifted } from '../components/Intro'
 import { CATEGORIES, PRODUCTS, USE_SETS, inr } from '../data/catalog'
 
 const SLIDES = [
@@ -30,22 +31,36 @@ const SLIDES = [
     tone: 'dark',
   },
 ]
-const SLIDE_MS = 6000
+const SLIDE_MS = 3000
 
 // Hero carousel. The indicator is a bamboo stalk: each node is a slide,
 // and the active internode fills like a growing shoot.
+// Auto-advances every 3s, also on hover; it only holds while a keyboard
+// user is focused inside it, so they can reach the slide's button.
 function Hero() {
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
-  const reduce = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+  const [ready, setReady] = useState(introLifted)
   useEffect(() => {
-    if (paused || reduce) return
+    if (ready) return
+    const go = () => setReady(true)
+    window.addEventListener('intro:lifted', go)
+    return () => window.removeEventListener('intro:lifted', go)
+  }, [ready])
+  useEffect(() => {
+    if (paused || !ready) return
     const t = setTimeout(() => setI((n) => (n + 1) % SLIDES.length), SLIDE_MS)
     return () => clearTimeout(t)
-  }, [i, paused, reduce])
+  }, [i, paused, ready])
 
   return (
-    <section className="hero" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="carousel" aria-label="Featured">
+    <section
+      className="hero"
+      onFocus={(e) => e.target.matches(':focus-visible') && setPaused(true)}
+      onBlur={() => setPaused(false)}
+      aria-roledescription="carousel"
+      aria-label="Featured"
+    >
       {SLIDES.map((s, n) => (
         <div key={n} className={`hero__slide hero__slide--${s.tone}` + (n === i ? ' is-active' : '')} aria-hidden={n !== i}>
           <img src={s.image} alt="" />
@@ -66,7 +81,7 @@ function Hero() {
             className={'stalk__seg' + (n === i ? ' is-active' : '') + (n < i ? ' is-done' : '')}
             onClick={() => setI(n)}
           >
-            <span style={{ animationDuration: SLIDE_MS + 'ms', animationPlayState: paused ? 'paused' : 'running' }} />
+            <span style={{ animationDuration: SLIDE_MS + 'ms', animationPlayState: paused || !ready ? 'paused' : 'running' }} />
           </button>
         ))}
       </div>

@@ -5,6 +5,7 @@ import Header from './components/Header'
 import Footer from './components/Footer'
 import CartDrawer from './components/CartDrawer'
 import Toast from './components/Toast'
+import Intro from './components/Intro'
 import Home from './pages/Home'
 import Collection from './pages/Collection'
 import Product from './pages/Product'
@@ -43,6 +44,7 @@ export default function App() {
       <Footer />
       <CartDrawer />
       <Toast />
+      <Intro />
     </>
   )
 }
