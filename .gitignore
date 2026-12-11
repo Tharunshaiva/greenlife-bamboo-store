@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+.netlify
+
+# local notes, not for the repo
+CLAUDE.md
+Requirement.txt.txt
+.claude/
